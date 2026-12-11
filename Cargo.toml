@@ -1,6 +1,6 @@
 [package]
 name = "fractic-core"
-version = "0.2.0-beta.1"
+version = "0.2.0"
 edition = "2021"
 authors = ["Mart van Buren <mart@fractic.io>"]
 description = "Small utilities for Rust projects: closure-scoped tokio locks, a fingerprint-keyed map, and collection, validation and display macros."
@@ -12,7 +12,7 @@ categories = ["rust-patterns"]
 exclude = ["/AGENTS.md", "/CLAUDE.md", "/_"]
 
 [dependencies]
-fractic-server-error = { version = "0.6.0-beta.1", git = "https://github.com/fractic-io/rust-server-error.git" }
+fractic-server-error = { version = "0.6.0", git = "https://github.com/fractic-io/rust-server-error.git" }
 rustc-hash = "^2.1.1"
 serde = { version = "^1.0.216", features = ["derive"] }
 tokio = { version = "^1", features = ["sync"], default-features = false }
