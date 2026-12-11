@@ -9,6 +9,7 @@ repository = "https://github.com/fractic-io/rust-core"
 readme = "README.md"
 keywords = ["utilities", "macros", "tokio", "lock"]
 categories = ["rust-patterns"]
+exclude = ["/AGENTS.md", "/CLAUDE.md", "/_"]
 
 [dependencies]
 fractic-server-error = { version = "0.6.0-beta.1", git = "https://github.com/fractic-io/rust-server-error.git" }
