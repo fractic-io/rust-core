@@ -6,11 +6,9 @@ macros, vector algorithms, `FxFingerprintMap`, `impl_display_with_serialize!`,
 `req_not_none!`, serialization helpers. Errors come from
 `fractic-server-error`.
 
-- `src/hdr/mod.rs` is the public interface: it lists every name a client can
-  import, and `lib.rs` re-exports it at the crate root. Code can move behind
-  it freely; a name added, renamed or removed there changes the interface.
-- `README.md` is also the crate's rustdoc front page, and its examples run
-  as doctests.
+- `src/hdr/mod.rs` is the public interface: it names every export, and
+  clients import them from the crate root. `README.md` is also the rustdoc
+  front page, so `cargo test` compiles its examples.
 - Keep additions small, generic and dependency-light: a utility that needs
   an AWS SDK belongs in the matching `fractic-aws-*` crate, one that needs
   a TTY in `fractic-cli-scaffolding`. A new concern is a new file with its
