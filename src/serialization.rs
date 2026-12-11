@@ -1,3 +1,11 @@
+use fractic_server_error::define_critical_error;
+
+define_critical_error!(
+    DeterministicDisplayFailed,
+    "Could not serialise a {type_name} for its Display.",
+    { type_name: &str }
+);
+
 // Implements fmt::Display for the given type, outputing a kind of 'ID' string
 // built deterministically from the type's serde serialization.
 //
@@ -35,11 +43,8 @@ macro_rules! impl_deterministic_display_from_serde {
 					.to_string()
 			})
 			.map_err(|e| {
-				eprintln!(
-					"UNHANDLED SERIALIZATION ERROR\n{}.to_string() failed.\n{:?}",
-					stringify!($type),
-					e
-				);
+				// `fmt::Error` carries nothing; building the error records it.
+				$crate::DeterministicDisplayFailed::with_debug(stringify!($type), &e);
 				::std::fmt::Error
 			})
 	};
@@ -77,7 +82,49 @@ macro_rules! impl_deterministic_display_from_serde {
 
 #[cfg(test)]
 mod tests {
-    use serde::{Deserialize, Serialize};
+    use std::{
+        fmt::Write as _,
+        sync::{Arc, Mutex},
+    };
+
+    use fractic_server_error::{install_error_sink, ErrorKind, ErrorOrigin, ErrorRecord};
+    use serde::{ser::Error as _, Deserialize, Serialize, Serializer};
+
+    use super::DeterministicDisplayFailed;
+
+    struct Unserialisable;
+
+    impl Serialize for Unserialisable {
+        fn serialize<S: Serializer>(&self, _: S) -> Result<S::Ok, S::Error> {
+            Err(S::Error::custom("no JSON form"))
+        }
+    }
+
+    impl_deterministic_display_from_serde!(Unserialisable);
+
+    #[test]
+    fn a_failed_serialisation_is_recorded_as_a_critical_error() {
+        let seen: Arc<Mutex<Vec<ErrorRecord>>> = Default::default();
+        let sink_seen = seen.clone();
+        install_error_sink(ErrorOrigin::default(), move |record| {
+            sink_seen.lock().unwrap().push(record)
+        });
+
+        let mut out = String::new();
+        assert!(write!(out, "{}", Unserialisable).is_err());
+
+        let records = seen.lock().unwrap();
+        let record = records
+            .iter()
+            .find(|r| r.fingerprint == DeterministicDisplayFailed::FINGERPRINT)
+            .expect("the failure is recorded");
+        assert_eq!(record.kind, ErrorKind::Critical);
+        assert_eq!(
+            record.message,
+            "Could not serialise a Unserialisable for its Display."
+        );
+        assert!(record.debug.as_deref().unwrap().contains("no JSON form"));
+    }
 
     #[derive(Serialize, Deserialize, Debug)]
     struct ProductCode(String);
