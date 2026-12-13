@@ -6,3 +6,7 @@
 pub use crate::algorithms_vec::RemoveIndices;
 pub use crate::fx_fingerprint_map::{FxFingerprintMap, IdentityHasher, NoHash};
 pub use crate::lockable::{Lockable, LockableArc};
+
+// Named by the expansion of `impl_deterministic_display_from_serde!`.
+#[doc(hidden)]
+pub use crate::serialization::DeterministicDisplayFailed;
